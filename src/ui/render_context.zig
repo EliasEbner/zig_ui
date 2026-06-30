@@ -4,6 +4,7 @@ const general_types = @import("types/general.zig");
 const UiElement = @import("ui_element.zig").UiElement;
 
 const Color = general_types.Color;
+const UiHandle = general_types.UiHandle;
 const rl = @import("raylib");
 
 pub const FontKeyContext = struct {
@@ -38,12 +39,8 @@ pub const RenderContext = struct {
         FontKeyContext,
         std.hash_map.default_max_load_percentage,
     ),
-    root: *UiElement,
 
-    pub fn init(
-        allocator: std.mem.Allocator,
-        root: *UiElement,
-    ) RenderContext {
+    pub fn init(allocator: std.mem.Allocator) RenderContext {
         return RenderContext{
             .font_cache = std.HashMap(
                 FontKey,
@@ -51,7 +48,10 @@ pub const RenderContext = struct {
                 FontKeyContext,
                 std.hash_map.default_max_load_percentage,
             ).init(allocator),
-            .root = root,
         };
+    }
+
+    pub fn deinit(self: *RenderContext) void {
+        self.font_cache.deinit();
     }
 };

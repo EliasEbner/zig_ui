@@ -3,6 +3,11 @@ pub const Vector2 = struct {
     y: f32,
 };
 
+pub const Rectangle = struct {
+    position: Vector2,
+    size: Vector2,
+};
+
 pub const Edges = struct {
     top: f32,
     right: f32,

@@ -15,7 +15,6 @@ const rl = @import("raylib");
 const AppContext = @import("../../app_context.zig").AppContext;
 
 pub fn renderLabel(
-    allocator: std.mem.Allocator,
     element: *UiElement,
     label_data: *const LabelData,
     context: *AppContext,
@@ -33,12 +32,8 @@ pub fn renderLabel(
             context.render_context.font_cache.get(font_key) orelse
             unreachable;
     } else {
-        const font = try allocator.create(rl.Font);
-        font.* = try rl.loadFontEx(
-            font_key.path,
-            @intCast(font_key.size),
-            null
-        );
+        const font = try context.allocator.create(rl.Font);
+        font.* = try rl.loadFontEx(font_key.path, @intCast(font_key.size), null);
 
         font_cache_entry = .{
             .font = font,
@@ -47,8 +42,8 @@ pub fn renderLabel(
         try context.render_context.font_cache.put(font_key, font_cache_entry);
     }
 
-    const c_text = try allocator.dupeSentinel(u8, label_data.text, 0);
-    defer allocator.free(c_text);
+    const c_text = try context.allocator.dupeSentinel(u8, label_data.text, 0);
+    defer context.allocator.free(c_text);
     const text_size = rl.measureTextEx(
         font_cache_entry.font.*,
         c_text,
@@ -59,28 +54,28 @@ pub fn renderLabel(
     // drawing logic
     const actual_position: rl.Vector2 = if (label_data.alignment == .left)
         rl.Vector2{
-            .x = element.position.x + delta_position.x,
-            .y = element.position.y + delta_position.y,
+            .x = element.rect.position.x + delta_position.x,
+            .y = element.rect.position.y + delta_position.y,
         }
     else if (label_data.alignment == .right)
         rl.Vector2{
-            .x = element.position.x +
-                element.size.x -
+            .x = element.rect.position.x +
+                element.rect.size.x -
                 text_size.x +
                 delta_position.x,
-            .y = element.position.y +
-                element.size.y -
+            .y = element.rect.position.y +
+                element.rect.size.y -
                 text_size.y +
                 delta_position.y,
         }
     else
         rl.Vector2{
-            .x = element.position.x +
-                element.size.x / 2 -
+            .x = element.rect.position.x +
+                element.rect.size.x / 2 -
                 text_size.x / 2 +
                 delta_position.x,
-            .y = element.position.y +
-                element.size.y -
+            .y = element.rect.position.y +
+                element.rect.size.y -
                 text_size.y +
                 delta_position.y,
         };

@@ -10,16 +10,20 @@ pub fn renderContainer(
     deltaPosition: Vector2,
 ) void {
     const bg = element.style.background_color;
-    rl.drawRectangle(
-        @intFromFloat(element.position.x + deltaPosition.x),
-        @intFromFloat(element.position.y + deltaPosition.y),
-        @intFromFloat(element.size.x),
-        @intFromFloat(element.size.y),
+    rl.drawRectangleRounded(
+        .{
+            .x = element.rect.position.x + deltaPosition.x,
+            .y = element.rect.position.y + deltaPosition.y,
+            .width = element.rect.size.x,
+            .height = element.rect.size.y,
+        },
+        @min(1, element.style.border_radius / @min(element.rect.size.x, element.rect.size.y)),
+        @intFromFloat(element.style.border_radius),
         .{
             .r = bg.r,
             .g = bg.g,
             .b = bg.b,
             .a = bg.a,
-        }
+        },
     );
 }

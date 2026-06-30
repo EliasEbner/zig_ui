@@ -4,12 +4,14 @@ const AppContext = @import("../app_context.zig").AppContext;
 
 const rl = @import("raylib");
 
-pub fn update(
-    allocator: std.mem.Allocator,
+pub fn update(context: *AppContext) !void {
+    return updateHelper(context.ui_context.root, context);
+}
+
+fn updateHelper(
     element: *UiElement,
     context: *AppContext,
 ) !void {
-
     const ui_context = context.ui_context;
     switch (element.data) {
         .button => |*button| {
@@ -26,7 +28,7 @@ pub fn update(
             if (ui_context.focused == element) {
                 if (ui_context.keyboard.text_input.len != 0) {
                     for (ui_context.keyboard.text_input) |input_char| {
-                        try text_input.buffer.insert(allocator, text_input.cursor_position, input_char);
+                        try text_input.buffer.insert(context.allocator, text_input.cursor_position, input_char);
                         text_input.cursor_position += 1;
                     }
                 }
@@ -46,5 +48,9 @@ pub fn update(
             }
         },
         else => {},
+    }
+
+    for (element.children.items) |child| {
+        try updateHelper(child, context);
     }
 }

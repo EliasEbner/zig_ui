@@ -5,7 +5,7 @@ const Vector2 = @import("../types/general.zig").Vector2;
 const rl = @import("raylib");
 
 pub fn hitTest(context: *AppContext) void {
-    _ = hitTestHelper(context.render_context.root, context, .{ .x = 0, .y = 0 });
+    _ = hitTestHelper(context.ui_context.root, context, .{ .x = 0, .y = 0 });
 }
 
 // returns true when the current element is hovered,
@@ -17,8 +17,8 @@ fn hitTestHelper(element: *UiElement, context: *AppContext, deltaPosition: Vecto
             child,
             context,
             .{
-                .x = deltaPosition.x + element.position.x,
-                .y = deltaPosition.y + element.position.y,
+                .x = deltaPosition.x + element.rect.position.x,
+                .y = deltaPosition.y + element.rect.position.y,
             },
         )) {
             return true;
@@ -27,10 +27,10 @@ fn hitTestHelper(element: *UiElement, context: *AppContext, deltaPosition: Vecto
 
     const mouse_pos = rl.getMousePosition();
 
-    const x1 = element.position.x + deltaPosition.x;
-    const y1 = element.position.y + deltaPosition.y;
-    const x2 = element.position.x + deltaPosition.x + element.size.x;
-    const y2 = element.position.y + deltaPosition.y + element.size.y;
+    const x1 = element.rect.position.x + deltaPosition.x;
+    const y1 = element.rect.position.y + deltaPosition.y;
+    const x2 = element.rect.position.x + deltaPosition.x + element.rect.size.x;
+    const y2 = element.rect.position.y + deltaPosition.y + element.rect.size.y;
 
     if (mouse_pos.x > x1 and mouse_pos.y > y1 and mouse_pos.x < x2 and mouse_pos.y < y2) {
         context.ui_context.hovered = element;

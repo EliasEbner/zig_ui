@@ -1,5 +1,12 @@
 const std = @import("std");
 
+pub const ElementData = union(enum) {
+    container: ContainerData,
+    button: ButtonData,
+    text_input: TextInputData,
+    label: LabelData,
+};
+
 pub const ContainerData = struct {};
 
 pub const ButtonData = struct {

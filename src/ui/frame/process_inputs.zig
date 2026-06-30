@@ -9,8 +9,6 @@ pub fn processInputs(context: *AppContext) void {
         const pressed_char = rl.getCharPressed();
         if (pressed_char == 0) return;
 
-        ui_ctx.keyboard.appendCharToText(
-            @intCast(pressed_char)
-        );
+        ui_ctx.keyboard.appendCharToText(@intCast(pressed_char));
     }
 }

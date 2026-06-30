@@ -19,14 +19,12 @@ const FontKey = render_context_types.FontKey;
 const AppContext = @import("../app_context.zig").AppContext;
 
 pub fn render(
-    allocator: std.mem.Allocator,
     context: *AppContext,
 ) !void {
-    try renderHelper(allocator, context.render_context.root, context, .{ .x = 0, .y = 0 });
+    try renderHelper(context.ui_context.root, context, .{ .x = 0, .y = 0 });
 }
 
 pub fn renderHelper(
-    allocator: std.mem.Allocator,
     element: *UiElement,
     context: *AppContext,
     delta_position: Vector2,
@@ -41,17 +39,17 @@ pub fn renderHelper(
             renderButton(element, button_data, delta_position);
         },
         .text_input => |*text_input_data| {
-            try renderTextInput(allocator, element, text_input_data, context, delta_position);
+            try renderTextInput(element, text_input_data, context, delta_position);
         },
         .label => |*label_data| {
-            try renderLabel(allocator, element, label_data, context, delta_position);
+            try renderLabel(element, label_data, context, delta_position);
         },
     }
 
     for (element.children.items) |child| {
-        try renderHelper(allocator, child, context, .{
-            .x = delta_position.x + element.position.x,
-            .y = delta_position.y + element.position.y,
+        try renderHelper(child, context, .{
+            .x = delta_position.x + element.rect.position.x,
+            .y = delta_position.y + element.rect.position.y,
         });
     }
 }
