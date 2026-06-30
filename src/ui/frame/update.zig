@@ -1,17 +1,21 @@
 const std = @import("std");
-const UiElement = @import("../uiElement.zig").UiElement;
-const UiContext = @import("../uiContext.zig").UiContext;
+const UiElement = @import("../ui_element.zig").UiElement;
+const AppContext = @import("../app_context.zig").AppContext;
+
+const rl = @import("raylib");
 
 pub fn update(
     allocator: std.mem.Allocator,
     element: *UiElement,
-    context: *UiContext,
+    context: *AppContext,
 ) !void {
+
+    const ui_context = context.ui_context;
     switch (element.data) {
         .button => |*button| {
-            if (context.focused == element and
-                context.hovered == element and
-                context.mouse.left.released)
+            if (ui_context.focused == element and
+                ui_context.hovered == element and
+                rl.isMouseButtonReleased(rl.MouseButton.left))
             {
                 button.clicked = true;
             } else {
@@ -19,21 +23,21 @@ pub fn update(
             }
         },
         .text_input => |*text_input| {
-            if (context.focused == element) {
-                if (context.keyboard.text_input.len != 0) {
-                    for (context.keyboard.text_input) |input_char| {
+            if (ui_context.focused == element) {
+                if (ui_context.keyboard.text_input.len != 0) {
+                    for (ui_context.keyboard.text_input) |input_char| {
                         try text_input.buffer.insert(allocator, text_input.cursor_position, input_char);
                         text_input.cursor_position += 1;
                     }
                 }
-                if (context.keyboard.backspace.pressed) {
+                if (rl.isKeyPressedRepeat(rl.KeyboardKey.backspace)) {
                     _ = text_input.buffer.orderedRemove(text_input.cursor_position);
                     text_input.cursor_position -= 1;
                 }
-                if (context.keyboard.left.pressed) {
+                if (rl.isKeyPressedRepeat(rl.KeyboardKey.left)) {
                     text_input.cursor_position = @max(0, text_input.cursor_position - 1);
                 }
-                if (context.keyboard.right.pressed) {
+                if (rl.isKeyPressedRepeat(rl.KeyboardKey.right)) {
                     text_input.cursor_position = @min(
                         text_input.buffer.items.len,
                         text_input.cursor_position + 1,

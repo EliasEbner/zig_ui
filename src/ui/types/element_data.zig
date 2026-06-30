@@ -9,6 +9,7 @@ pub const ButtonData = struct {
 pub const TextInputData = struct {
     buffer: std.ArrayList(u8),
     cursor_position: usize,
+    caret_blinking_start_time: ?f32 = null,
 };
 
 pub const LabelData = struct {

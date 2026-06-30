@@ -10,4 +10,6 @@ pub const Style = struct {
     margin: Edges = .{ .top = 0, .right = 0, .bottom = 0, .left = 0 },
     border_radius: f32 = 0,
     font_size: u32 = 12,
+    text_spacing: i32 = 0,
+    font: [:0]const u8 = "/usr/share/fonts/adwaita-sans-fonts/AdwaitaSans-Regular.ttf", // path
 };

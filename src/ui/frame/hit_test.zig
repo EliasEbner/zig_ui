@@ -1,14 +1,16 @@
-const UiElement = @import("../uiElement.zig").UiElement;
-const UiContext = @import("../uiContext.zig").UiContext;
+const UiElement = @import("../ui_element.zig").UiElement;
+const AppContext = @import("../app_context.zig").AppContext;
 const Vector2 = @import("../types/general.zig").Vector2;
 
-pub fn hitTest(element: *UiElement, context: *UiContext) void {
-    _ = hitTestHelper(element, context, .{ .x = 0, .y = 0 });
+const rl = @import("raylib");
+
+pub fn hitTest(context: *AppContext) void {
+    _ = hitTestHelper(context.render_context.root, context, .{ .x = 0, .y = 0 });
 }
 
 // returns true when the current element is hovered,
 // thus meaning that the search should stop
-fn hitTestHelper(element: *UiElement, context: *UiContext, deltaPosition: Vector2) bool {
+fn hitTestHelper(element: *UiElement, context: *AppContext, deltaPosition: Vector2) bool {
     // test children first
     for (element.children.items) |child| {
         if (hitTestHelper(
@@ -23,21 +25,20 @@ fn hitTestHelper(element: *UiElement, context: *UiContext, deltaPosition: Vector
         }
     }
 
-    const mouseX = context.mouse.position.x;
-    const mouseY = context.mouse.position.y;
+    const mouse_pos = rl.getMousePosition();
 
     const x1 = element.position.x + deltaPosition.x;
     const y1 = element.position.y + deltaPosition.y;
     const x2 = element.position.x + deltaPosition.x + element.size.x;
     const y2 = element.position.y + deltaPosition.y + element.size.y;
 
-    if (mouseX > x1 and mouseY > y1 and mouseX < x2 and mouseY < y2) {
-        context.hovered = element;
-        if (context.mouse.left.pressed) {
-            context.active = element;
-            context.focused = element;
-        } else if (context.mouse.left.released) {
-            context.active = null;
+    if (mouse_pos.x > x1 and mouse_pos.y > y1 and mouse_pos.x < x2 and mouse_pos.y < y2) {
+        context.ui_context.hovered = element;
+        if (rl.isMouseButtonPressed(rl.MouseButton.left)) {
+            context.ui_context.active = element;
+            context.ui_context.focused = element;
+        } else if (rl.isMouseButtonReleased(rl.MouseButton.left)) {
+            context.ui_context.active = null;
         }
 
         // if this element is hovered, stop searching

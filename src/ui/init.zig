@@ -1,6 +1,6 @@
 const std = @import("std");
 const types = @import("types/general.zig");
-const UiElement = @import("uiElement.zig").UiElement;
+const UiElement = @import("ui_element.zig").UiElement;
 
 const Vector2 = types.Vector2;
 
